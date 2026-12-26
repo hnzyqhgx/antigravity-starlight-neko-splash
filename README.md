@@ -65,12 +65,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\restore-shortcut.
   "targetProcess": "Antigravity",
   "windowStatePath": "%APPDATA%\\Antigravity\\window_state.json",
   "userName": "Starfarer",
-  "introVolume": 0.5
+  "introVolume": 0.5,
+  "collapseSidebarOnStart": true
 }
 ```
 
 - `userName`：片尾时间问候中的称呼（中英文均可）。
 - `introVolume`：整体音量（`0.0` ~ `1.0`）。
+- `collapseSidebarOnStart`：是否在冷启动进入 Antigravity 后自动发送 `Ctrl + B` 收起左侧边栏（默认 `true`，仅在确认前台窗口为 Antigravity 时触发；热启动重播动画不触发）。
 - 如需重新定制语音音色，可使用 Python 安装 `edge-tts` 后按需修改并运行 `scripts/generate-voice.py`。
 
 ## 目录结构

@@ -6,5 +6,6 @@
   "targetProcess": "Antigravity",
   "windowStatePath": "%APPDATA%\\Antigravity\\window_state.json",
   "userName": "Starfarer",
-  "introVolume": 0.5
+  "introVolume": 0.5,
+  "collapseSidebarOnStart": true
 }

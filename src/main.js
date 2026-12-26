@@ -22,7 +22,8 @@ const DEFAULT_CONFIG = {
   targetProcess: 'Antigravity',
   windowStatePath: path.join(ROAMING_APP_DATA, 'Antigravity', 'window_state.json'),
   userName: 'Starfarer',
-  introVolume: 0.5
+  introVolume: 0.5,
+  collapseSidebarOnStart: true
 };
 
 const isSmokeTest = process.argv.includes('--smoke-test');
@@ -176,6 +177,7 @@ function loadConfig() {
   config.targetArgs = Array.isArray(config.targetArgs)
     ? config.targetArgs.filter((arg) => typeof arg === 'string' && arg.length > 0)
     : [...DEFAULT_CONFIG.targetArgs];
+  config.collapseSidebarOnStart = config.collapseSidebarOnStart !== false;
 }
 
 function rectsIntersect(a, b) {
@@ -298,6 +300,67 @@ function launchTargetExe() {
     child.unref();
   } catch (err) {
     console.error('[main] Failed to launch Antigravity:', err);
+  }
+}
+
+// 冷启动进入 Antigravity 后，校验前景窗口归属再安全发送一次 Ctrl+B 收起左侧边栏
+function scheduleCollapseSidebarOnColdStart() {
+  if (!config.collapseSidebarOnStart || !targetSpawned) return;
+  const procName = String(config.targetProcess || 'Antigravity').replace(/[^A-Za-z0-9._-]/g, '');
+  if (!procName) return;
+
+  const psScript = [
+    "$ErrorActionPreference = 'SilentlyContinue'",
+    "Add-Type -TypeDefinition @'",
+    'using System;',
+    'using System.Runtime.InteropServices;',
+    'public static class SidebarKeySender {',
+    '  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
+    '  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);',
+    '  [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);',
+    '}',
+    "'@",
+    'for ($i = 0; $i -lt 45; $i++) {',
+    '  $hwnd = [SidebarKeySender]::GetForegroundWindow()',
+    '  if ($hwnd -ne [IntPtr]::Zero) {',
+    '    [uint32]$fgPid = 0',
+    '    [void][SidebarKeySender]::GetWindowThreadProcessId($hwnd, [ref]$fgPid)',
+    '    if ($fgPid -gt 0) {',
+    '      $p = Get-Process -Id $fgPid -ErrorAction SilentlyContinue',
+    `      if ($p -and $p.ProcessName -ieq '${procName}') {`,
+    '        Start-Sleep -Milliseconds 420',
+    '        $hwnd2 = [SidebarKeySender]::GetForegroundWindow()',
+    '        [uint32]$fgPid2 = 0',
+    '        [void][SidebarKeySender]::GetWindowThreadProcessId($hwnd2, [ref]$fgPid2)',
+    '        $p2 = if ($fgPid2 -gt 0) { Get-Process -Id $fgPid2 -ErrorAction SilentlyContinue } else { $null }',
+    `        if ($p2 -and $p2.ProcessName -ieq '${procName}') {`,
+    '          try {',
+    '            [SidebarKeySender]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero)',
+    '            [SidebarKeySender]::keybd_event(0x42, 0, 0, [UIntPtr]::Zero)',
+    '            Start-Sleep -Milliseconds 35',
+    '            [SidebarKeySender]::keybd_event(0x42, 0, 2, [UIntPtr]::Zero)',
+    '          } finally {',
+    '            [SidebarKeySender]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)',
+    '          }',
+    '        }',
+    '        break',
+    '      }',
+    '    }',
+    '  }',
+    '  Start-Sleep -Milliseconds 120',
+    '}'
+  ].join('\n');
+
+  try {
+    const encoded = Buffer.from(psScript, 'utf16le').toString('base64');
+    const helper = spawn(
+      path.join(process.env.SystemRoot || 'C:\\Windows', 'System32\\WindowsPowerShell\\v1.0\\powershell.exe'),
+      ['-NoProfile', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
+      { detached: true, stdio: 'ignore', windowsHide: true }
+    );
+    helper.unref();
+  } catch (err) {
+    console.warn('[main] Failed to schedule sidebar collapse:', err.message);
   }
 }
 
@@ -467,6 +530,7 @@ app.whenReady().then(() => {
         launchTargetExe();
       }
     }
+    scheduleCollapseSidebarOnColdStart();
     app.quit();
   });
 });
