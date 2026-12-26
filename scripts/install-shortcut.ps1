@@ -1,4 +1,4 @@
-﻿# 将桌面与开始菜单的 Antigravity 快捷方式切换为本启动动画版，并自动备份原始快捷方式
+﻿# 将桌面与开始菜单的 Antigravity 快捷方式切换为本启动动画版，自动备份原始快捷方式并加只读保护防覆盖
 $ErrorActionPreference = 'Stop'
 
 $RootDir    = Split-Path -Parent $PSScriptRoot
@@ -43,6 +43,10 @@ if (-not (Test-Path -LiteralPath $BackupPath)) {
 }
 
 foreach ($lnk in $targets) {
+  # 写入前先解除可能已有的只读属性，保存后再启用只读以防 Antigravity 启动时重置快捷方式
+  $fi = Get-Item -LiteralPath $lnk
+  $fi.IsReadOnly = $false
+
   $sc = $ws.CreateShortcut($lnk)
   $sc.TargetPath       = Join-Path $env:SystemRoot 'System32\wscript.exe'
   $sc.Arguments        = "//nologo `"$VbsPath`""
@@ -50,5 +54,7 @@ foreach ($lnk in $targets) {
   $sc.IconLocation     = "$AgyExe,0"
   $sc.Description      = 'Antigravity (星光猫娘启动动画版)'
   $sc.Save()
-  Write-Output "已更新快捷方式: $lnk"
+
+  (Get-Item -LiteralPath $lnk).IsReadOnly = $true
+  Write-Output "已更新并开启只读防覆盖保护: $lnk"
 }

@@ -45,14 +45,16 @@ npm.cmd start
 ## 应用到桌面与开始菜单快捷方式
 
 ```powershell
-# 将桌面与开始菜单的 Antigravity 快捷方式切换为启动动画版（自动备份原快捷方式）
+# 将桌面与开始菜单的 Antigravity 快捷方式切换为启动动画版（自动备份原快捷方式并加只读保护，防止 Antigravity 启动时覆盖）
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\install-shortcut.ps1"
 
-# 如需随时恢复原始 Antigravity 快捷方式
+# 如需随时恢复原始 Antigravity 快捷方式（自动解除只读保护并还原）
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\restore-shortcut.ps1"
 ```
 
-> 提示：如果此前已将 Antigravity 固定到 Windows 任务栏，请在执行安装脚本后取消固定旧任务栏图标，再把桌面上的 `Antigravity` 快捷方式重新固定到任务栏。
+> 提示：
+> - 安装脚本会自动为更新后的 `.lnk` 快捷方式加上只读属性，防止 Antigravity 后台自动将开始菜单快捷方式重写回原版程序。
+> - 如果此前已将 Antigravity 固定到 Windows 任务栏，请在执行安装脚本后取消固定旧任务栏图标，再把桌面上的 `Antigravity` 快捷方式重新固定到任务栏。
 
 ## 个性化配置（`config.json`）
 
