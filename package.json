@@ -1,0 +1,15 @@
+{
+  "name": "antigravity-starlight-neko-splash",
+  "version": "1.0.0",
+  "description": "Custom Windows startup splash launcher for Google Antigravity featuring a purple-pink heterochromia starlight neko character, floating hand-drawn charms, 4-stage cosmic star choreography, and seamless window-matched fade-out.",
+  "main": "src/main.js",
+  "scripts": {
+    "build:tracker": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /nologo /optimize /out:native\\win-tracker.exe native\\win-tracker.cs",
+    "start": "electron .",
+    "smoke": "electron . --smoke-test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^35.0.0"
+  }
+}

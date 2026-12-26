@@ -1,0 +1,32 @@
+{
+  "width": 1440,
+  "height": 1440,
+  "mainFile": "../assets/character_main.png",
+  "hairpinStar": {
+    "nx": 0.68333,
+    "ny": 0.275,
+    "rx": 0.06667,
+    "ry": 0.06667,
+    "tiltRad": -0.078
+  },
+  "sparkles": [
+    { "nx": 0.713, "ny": 0.343, "r": 0.018, "color": "244, 178, 255", "phase": 0.4 },
+    { "nx": 0.717, "ny": 0.398, "r": 0.016, "color": "204, 172, 255", "phase": 1.3 },
+    { "nx": 0.720, "ny": 0.452, "r": 0.015, "color": "255, 206, 245", "phase": 2.2 },
+    { "nx": 0.509, "ny": 0.594, "r": 0.017, "color": "224, 198, 255", "phase": 0.9 },
+    { "nx": 0.506, "ny": 0.638, "r": 0.020, "color": "247, 186, 255", "phase": 1.8 },
+    { "nx": 0.415, "ny": 0.436, "r": 0.011, "color": "255, 118, 196", "phase": 0.2 },
+    { "nx": 0.587, "ny": 0.430, "r": 0.011, "color": "255, 206, 98", "phase": 2.7 }
+  ],
+  "charms": [
+    { "name": "exclamation", "file": "../assets/charms/exclamation.png", "tint": "gold", "nx": 0.1448, "ny": 0.1944, "nw": 0.07361, "nh": 0.15764, "spreadX": -0.14, "bobAmp": 9, "rotAmp": 0.075, "speed": 1.75, "phase": 0.3 },
+    { "name": "fish_top", "file": "../assets/charms/fish_top.png", "tint": "pink", "nx": 0.4028, "ny": 0.0521, "nw": 0.10764, "nh": 0.06319, "spreadX": -0.04, "bobAmp": 7, "rotAmp": 0.06, "speed": 1.55, "phase": 1.4 },
+    { "name": "star_top", "file": "../assets/charms/star_top.png", "tint": "gold", "nx": 0.8576, "ny": 0.1517, "nw": 0.10625, "nh": 0.10694, "spreadX": 0.14, "bobAmp": 10, "rotAmp": 0.11, "speed": 1.9, "phase": 2.1 },
+    { "name": "music_note", "file": "../assets/charms/music_note.png", "tint": "pink", "nx": 0.8840, "ny": 0.3542, "nw": 0.08958, "nh": 0.08819, "spreadX": 0.16, "bobAmp": 11, "rotAmp": 0.09, "speed": 2.15, "phase": 0.8 },
+    { "name": "heart_left", "file": "../assets/charms/heart_left.png", "tint": "pink", "nx": 0.1108, "ny": 0.3615, "nw": 0.09444, "nh": 0.09583, "spreadX": -0.16, "bobAmp": 9, "rotAmp": 0.08, "speed": 1.85, "phase": 2.8 },
+    { "name": "heart_right", "file": "../assets/charms/heart_right.png", "tint": "pink", "nx": 0.9104, "ny": 0.4927, "nw": 0.08958, "nh": 0.08889, "spreadX": 0.18, "bobAmp": 8, "rotAmp": 0.08, "speed": 1.65, "phase": 3.7 },
+    { "name": "fish_left", "file": "../assets/charms/fish_left.png", "tint": "pink", "nx": 0.1014, "ny": 0.4962, "nw": 0.12431, "nh": 0.09028, "spreadX": -0.18, "bobAmp": 10, "rotAmp": 0.07, "speed": 1.45, "phase": 4.4 },
+    { "name": "heart_bottom", "file": "../assets/charms/heart_bottom.png", "tint": "pink", "nx": 0.2375, "ny": 0.9135, "nw": 0.07292, "nh": 0.07222, "spreadX": -0.12, "bobAmp": 8, "rotAmp": 0.09, "speed": 2.0, "phase": 5.1 },
+    { "name": "fish_bottom", "file": "../assets/charms/fish_bottom.png", "tint": "pink", "nx": 0.8451, "ny": 0.9056, "nw": 0.12986, "nh": 0.09653, "spreadX": 0.14, "bobAmp": 9, "rotAmp": 0.065, "speed": 1.6, "phase": 5.8 }
+  ]
+}
