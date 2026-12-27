@@ -3,6 +3,7 @@
   margin: 0;
   padding: 0;
   user-select: none;
+  cursor: none !important;
 }
 
 html,
@@ -11,6 +12,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: transparent;
+  cursor: none !important;
   font-family: "Segoe UI", "Inter", "Microsoft YaHei UI", sans-serif;
 }
 

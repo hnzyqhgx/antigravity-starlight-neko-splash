@@ -41,6 +41,7 @@ let trackerProc = null;
 let spawnTimer = null;
 let targetSpawned = false;
 let initialIsMaximized = false;
+let revealStarted = false;
 
 let trackerState = {
   found: false,
@@ -214,7 +215,7 @@ function resolveInitialWindowGeometry() {
           height: foundState.h
         });
         const isMaximized = Boolean(foundState.maximized);
-        return { bounds: isMaximized ? dipRect : expandWindowedBounds(dipRect), isMaximized };
+        return { bounds: isMaximized ? dipRect : expandWindowedBounds(dipRect), isMaximized, isWarmStart: true };
       }
     }
   } catch (err) {
@@ -243,15 +244,15 @@ function resolveInitialWindowGeometry() {
       if (validNums) {
         const display = screen.getDisplayMatching(savedRect);
         if (saved.isMaximized) {
-          return { bounds: { ...display.workArea }, isMaximized: true };
+          return { bounds: { ...display.workArea }, isMaximized: true, isWarmStart: false };
         }
         if (saved.isFullScreen) {
-          return { bounds: { ...display.bounds }, isMaximized: true };
+          return { bounds: { ...display.bounds }, isMaximized: true, isWarmStart: false };
         }
         const displays = screen.getAllDisplays();
         const visibleOnAny = displays.some((d) => rectsIntersect(savedRect, d.workArea));
         if (visibleOnAny) {
-          return { bounds: expandWindowedBounds(savedRect), isMaximized: false };
+          return { bounds: expandWindowedBounds(savedRect), isMaximized: false, isWarmStart: false };
         }
       }
     }
@@ -270,7 +271,8 @@ function resolveInitialWindowGeometry() {
       width,
       height
     },
-    isMaximized: false
+    isMaximized: false,
+    isWarmStart: false
   };
 }
 
@@ -364,7 +366,7 @@ function scheduleCollapseSidebarOnColdStart() {
   }
 }
 
-function startTracker(hwndDecimal) {
+function startTracker(hwndDecimal, enableLiveSync) {
   if (!fs.existsSync(TRACKER_EXE)) return;
 
   trackerProc = spawn(TRACKER_EXE, [config.targetProcess || 'Antigravity', hwndDecimal], {
@@ -381,7 +383,7 @@ function startTracker(hwndDecimal) {
       if (msg.event === 'revealReady') return;
 
       trackerState = msg;
-      if (msg.found && splashWin && !splashWin.isDestroyed()) {
+      if (enableLiveSync && msg.found && splashWin && !splashWin.isDestroyed()) {
         splashWin.webContents.send('window:mode', { isMaximized: Boolean(msg.maximized) });
       }
     } catch {}
@@ -396,11 +398,14 @@ function startTracker(hwndDecimal) {
     trackerProc = null;
   });
 
-  sendTrackerCmd('SYNC_ON');
+  // 仅在热启动时实时同步窗口几何；冷启动期间保持初始精准几何，避免背后 Antigravity 初始化跳变导致闪烁
+  if (enableLiveSync) {
+    sendTrackerCmd('SYNC_ON');
+  }
 }
 
 function createSplashWindow() {
-  const { bounds, isMaximized } = resolveInitialWindowGeometry();
+  const { bounds, isMaximized, isWarmStart } = resolveInitialWindowGeometry();
   initialIsMaximized = isMaximized;
 
   splashWin = new BrowserWindow({
@@ -430,8 +435,16 @@ function createSplashWindow() {
   splashWin.setAlwaysOnTop(true, 'screen-saver');
   splashWin.loadFile(path.join(__dirname, 'overlay.html'));
 
+  // 冷启动背后拉起 Antigravity 抢焦点时，仅静默维持置顶，不改变窗口尺寸或位置，避免透明画布闪烁
+  splashWin.on('blur', () => {
+    if (!revealStarted && splashWin && !splashWin.isDestroyed()) {
+      splashWin.setAlwaysOnTop(true, 'screen-saver');
+      splashWin.moveTop();
+    }
+  });
+
   const hwndDecimal = splashWin.getNativeWindowHandle().readBigUInt64LE(0).toString();
-  startTracker(hwndDecimal);
+  startTracker(hwndDecimal, isWarmStart);
 
   // Cold start: launch Antigravity almost immediately behind the splash so it finishes loading in parallel
   spawnTimer = setTimeout(() => {
@@ -500,6 +513,7 @@ app.whenReady().then(() => {
   }));
 
   ipcMain.on('splash:prepareReveal', () => {
+    revealStarted = true;
     if (spawnTimer) {
       clearTimeout(spawnTimer);
       spawnTimer = null;
